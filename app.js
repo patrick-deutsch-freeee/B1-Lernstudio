@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const sections=[
  ['lesen','Lesen','▤'],['hoeren','Hören','♫'],['schreiben','Schreiben','✎'],['sprechen','Sprechen','◌'],
- ['a1','A1 · Hallo!','A1'],['wortschatz','Wortschatz','W'],['pruefung','Probeprüfung','✓']
+ ['wortschatz','Wortschatz','W'],['pruefung','Probeprüfung','✓']
 ];
 const labels={text:'Text',questions:'Fragen',q:'Frage',correct:'Lösung',explanation:'Erklärung',ads:'Anzeigen',intro:'Einleitung',points:'Aufgaben',opinion:'Meinung',de:'Deutsch',ar:'Arabisch',qa:'Übersetzung',items:'Aufgaben',sum:'Zusammenfassung',title:'Titel',type:'Aufgabentyp',goals:'Lernziele',review:'Wiederholung',grammar:'Grammatik',reading:'Lesen',writing:'Schreiben',speaking:'Sprechen',listening:'Hören',answerKey:'Lösungen',instructions:'Anweisungen',rule:'Regel',task:'Aufgabe',lines:'Beispiele',front:'Frage',back:'Antwort',sections:'Teile',body:'Text',sit:'Situation',topic:'Thema',cards:'Karten',ex:'Beispiel'};
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
@@ -14,7 +14,6 @@ function makeGroups(key){
  if(key==='hoeren')return Object.entries(data.listening.parts).filter(([k,v])=>!k.startsWith('__')&&Array.isArray(v)).map(([p,a])=>[p.replace(/^t/,'Teil '),a]);
  if(key==='schreiben')return [...Object.entries(data.writing.parts).map(([p,a])=>['Teil '+p,a]),['Redemittel',data.writing.referencePatterns]];
  if(key==='sprechen')return [['Situationen',data.speaking.topics.t1],['Themen',data.speaking.topics.cat2.flatMap(c=>c.topics.map(t=>({title:t,category:c.cat,model:data.speaking.presentations[t]})))],['Gesprächsleitfäden',[...data.speaking.topics.guide1,...data.speaking.topics.guide2,...data.speaking.topics.guide3]],['Musterlösungen',Object.entries(data.speaking_answers.dialogs).map(([k,v])=>({title:v.title||k,...v}))]];
- if(key==='a1')return Object.entries(data.a1_hallo_rich).map(([k,v])=>[v.title||k,[{title:v.title||k,...v}]]);
  if(key==='wortschatz')return [['Themen',data.flashcards.topics],['Lesen',data.flashcards.readingReferenceVocabulary]];
  if(key==='pruefung')return [['Lesen',data.readingMockExams.exams.map(x=>({title:'Leseprüfung '+x.number,...x}))]];
  return [];
