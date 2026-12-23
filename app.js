@@ -8,7 +8,7 @@ const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.text
 const label=k=>labels[k]||k.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
 let data,section='lesen',groups=[],active=null;
 const valid=v=>sections.some(([k])=>k===v);
-function titleOf(x,fallback){return typeof x==='object'&&x&&!Array.isArray(x)?x.title||x.topic||x.sit||x.q||x.front||fallback:typeof x==='string'?x:fallback}
+function titleOf(x,fallback){return Array.isArray(x)?String(x[0]||fallback):typeof x==='object'&&x?x.title||x.topic||x.sit||x.q||x.front||fallback:typeof x==='string'?x:fallback}
 function makeGroups(key){
  if(key==='lesen')return Object.entries(data.reading.parts).map(([p,a])=>[p.replace('teil','Teil '),a]);
  if(key==='hoeren')return Object.entries(data.listening.parts).filter(([k,v])=>!k.startsWith('__')&&Array.isArray(v)).map(([p,a])=>[p.replace(/^t/,'Teil '),a]);
@@ -37,12 +37,7 @@ function showLesson(item,name){
  active=item;$('main').replaceChildren();
  const back=el('button','← Zur Übersicht','back');back.onclick=()=>showList();$('main').append(back,el('h1',name),el('p',sections.find(x=>x[0]===section)[1],'sub'));
  const p=el('section',null,'panel');
- if(section==='hoeren'&&Array.isArray(item)){
-  p.append(el('h2',item[0]||name));
-  if(item[5])p.append(el('h3',item[5]));
-  if(item[7]){const ul=el('ul');for(const opt of item[7])ul.append(el('li',Array.isArray(opt)?opt[0]:opt));p.append(ul)}
-  const d=el('details');d.append(el('summary','Lösung'));d.append(el('p',String(item[1]||'')),el('p',String(item[2]||'')));p.append(d);
- }else renderValue(item,p);
+ if(!window.renderExercise(section,item,p))renderValue(item,p);
  $('main').append(p);window.scrollTo(0,0);history.replaceState(null,'','#'+section);
 }
 function showList(query=''){
