@@ -28,66 +28,101 @@
     return {qs};
   }
   window.renderExercise=(section,item,panel)=>{
-    if(section!=='lesen'&&section!=='hoeren')return false;
-    if(!item)return false;
-    let qs, solved=section==='hoeren';
-    if(section==='lesen'){
+    if(!['lesen','hoeren'].includes(section)||!item)return false;
+    const reading=section==='lesen';
+    let qs;
+    const layout=node('div',null,'exercise-layout');
+    const passage=node('section',null,'exercise-pane passage-pane');
+    const questions=node('section',null,'exercise-pane questions-pane');
+    passage.setAttribute('aria-label','Lesetext');questions.setAttribute('aria-label','Fragen');
+    passage.tabIndex=0;questions.tabIndex=0;
+    let hasPassage=false;
+    if(reading){
       if(!Array.isArray(item.questions))return false;
-      if(item.topic&&typeof item.topic==='string')panel.append(node('h2',item.topic));
-      if(item.text)panel.append(node('div',item.text,'reading-text'));
-      if(item.ads&&typeof item.ads==='object'){
-        const ads=node('div',null,'ads');
-        for(const [k,v] of Object.entries(item.ads)){const a=node('div',null,'ad');a.append(node('strong',k),node('p',v));ads.append(a)}
-        panel.append(ads);
+      qs=item.questions.map(q=>({q:q.q,correct:q.correct,options:item.type==='RF'?rf:item.type==='JN'?jn:item.type==='MATCH'?Object.fromEntries([...Object.keys(item.ads||{}),'0'].map(k=>[k,k==='0'?'Keine passende Anzeige':k])):q.options,note:q.explanation,who:q.who}));
+      if(item.text||item.topic||item.ads){
+        hasPassage=true;
+        passage.append(node('h4',item.ads?'Anzeigen':'Lesetext'));
+        if(item.topic&&typeof item.topic==='string')passage.append(node('p',item.topic,'passage-topic'));
+        if(item.text)passage.append(node('div',item.text,'passage-text'));
+        if(item.ads)for(const [k,v] of Object.entries(item.ads)){
+          const ad=node('div',null,'passage-ad');ad.append(node('strong',k),node('p',v));passage.append(ad);
+        }
       }
-      qs=item.questions.map(q=>({q:q.q,correct:q.correct,options:item.type==='RF'?rf:item.type==='JN'?jn:item.type==='MATCH'?Object.fromEntries([...Object.keys(item.ads||{}),'X'].map(k=>[k,k==='X'?'Keine passende Anzeige':k])):q.options, note:q.explanation,who:q.who}));
     }else{
-      const result=listening(item);
-      if(!result)return false;
-      qs=result.qs;
-      if(typeof item.de==='string'&&item.de){const transcript=node('details',null,'transcript');transcript.append(node('summary','Hörtext anzeigen'),node('div',item.de,'reading-text'));panel.append(transcript)}
+      const result=listening(item);if(!result)return false;qs=result.qs;
+      if(typeof item.de==='string'&&item.de){
+        hasPassage=true;passage.setAttribute('aria-label','Hörtext');
+        passage.append(node('h4','Hörtext'),node('div',item.de,'passage-text'));
+      }
     }
     if(!qs.length)return false;
-    const toolbar=node('div',null,'quiz-toolbar'),mode=node('button','Selbst üben','secondary'),status=node('p','','quiz-status'),cards=node('div',null,'quiz-cards');
-    status.setAttribute('aria-live','polite');
-    const check=node('button','Antworten prüfen','primary'),reset=node('button','Zurücksetzen','secondary');
-    let answers={},checked=false;
+    let solved=!reading,answers={},checked=false;
     const usable=q=>q.options&&Object.hasOwn(q.options,canon(q.correct));
     const fill=()=>{answers={};qs.forEach((q,i)=>{if(usable(q))answers[i]=canon(q.correct)})};
     if(solved)fill();
+    const mode=node('button','Selbst üben','secondary'),status=node('p','','quiz-status');
+    status.setAttribute('role','status');
+    const cards=node('div',null,'quiz-cards');
+    const check=node('button','Antworten prüfen','primary'),reset=node('button','Wiederholen','secondary');
+    questions.append(node('h4','Fragen'),cards);
+    const actions=node('div',null,'quiz-actions');actions.append(check,reset);
+    questions.append(status,actions);
+    if(hasPassage){
+      const jumps=node('div',null,'reading-jumps');
+      for(const [label,pane] of [[reading?'Zum Text':'Zum Hörtext',passage],['Zu den Fragen',questions]]){
+        const b=node('button',label,'secondary');
+        b.onclick=()=>{pane.focus({preventScroll:true});pane.scrollIntoView({block:'nearest',behavior:'smooth'})};jumps.append(b);
+      }
+      panel.append(jumps);layout.append(passage);
+    }else layout.classList.add('single-pane');
+    layout.append(questions);panel.append(layout);
+    if(!reading){const bar=node('div',null,'quiz-toolbar');bar.append(mode);panel.prepend(bar)}
+    function mark(box,q,i){
+      const chosen=answers[i],correct=canon(q.correct);
+      for(const lab of box.querySelectorAll('.choice')){
+        const input=lab.querySelector('input');
+        lab.classList.toggle('selected',input.checked);
+        lab.classList.toggle('answer-correct',(solved||checked)&&input.value===correct);
+        lab.classList.toggle('answer-incorrect',checked&&chosen===input.value&&chosen!==correct);
+        input.disabled=solved||checked;
+      }
+    }
+    function updateStatus(){
+      const total=qs.filter(usable).length,completed=qs.filter((q,i)=>usable(q)&&answers[i]!=null).length;
+      status.textContent=solved?'Lösungen sind vorausgewählt.':checked?
+        qs.filter((q,i)=>usable(q)&&answers[i]===canon(q.correct)).length+' von '+total+' richtig':
+        completed+' von '+total+' beantwortet';
+      check.disabled=completed!==total||!total;
+      check.hidden=solved||checked||!total;reset.hidden=solved||!total;
+    }
     function draw(){
-      cards.replaceChildren();
-      mode.textContent=solved?'Selbst üben':'Lösungen anzeigen';
-      toolbar.hidden=section!=='hoeren';
-      status.textContent=solved?'Lösungen sind vorausgewählt.':checked?'Ergebnis: '+qs.filter((q,i)=>usable(q)&&answers[i]===canon(q.correct)).length+' von '+qs.filter(usable).length+' richtig.':'Wähle deine Antworten und prüfe sie anschließend.';
-      check.hidden=solved;reset.hidden=solved;
+      cards.replaceChildren();mode.textContent=solved?'Selbst üben':'Lösungen anzeigen';
       qs.forEach((q,i)=>{
         const box=node('fieldset',null,'question-card');
-        box.append(node('legend','Aufgabe '+(i+1)),node('p',q.q,'question-text'));
+        box.append(node('legend',String(i+1)),node('p',q.q,'question-text'));
         if(q.who)box.append(node('p',q.who,'hint'));
         if(usable(q)){
-          const opts=node('div',null,'choices');
+          const opts=node('div',null,'choices'+(Object.keys(q.options).length===2?' choices-pair':''));
           for(const [key,value] of Object.entries(q.options)){
-            const lab=node('label',null,'choice'),input=node('input');input.type='radio';input.name='answer-'+i;input.value=key;input.checked=answers[i]===key;input.disabled=solved;
-            if(input.checked)lab.classList.add('selected');
-            input.addEventListener('change',()=>{answers[i]=key;checked=false;box.querySelectorAll('.choice').forEach(l=>l.classList.toggle('selected',l.querySelector('input').checked));cards.querySelectorAll('.feedback').forEach(f=>f.remove());status.textContent='Antworten geändert. Bitte erneut prüfen.'});
+            const lab=node('label',null,'choice'),input=node('input');
+            input.type='radio';input.name='answer-'+i;input.value=key;input.checked=answers[i]===key;
+            input.onchange=()=>{answers[i]=key;mark(box,q,i);updateStatus()};
             lab.append(input,node('span',(Object.keys(q.options).length>2?key+' · ':'')+german(value)));opts.append(lab);
           }
-          box.append(opts);
-          if(solved||checked){
-            const right=answers[i]===canon(q.correct),f=node('p',solved?'Lösung: '+german(q.options[canon(q.correct)]):right?'Richtig!':'Richtige Antwort: '+german(q.options[canon(q.correct)]),'feedback '+(right?'correct':'incorrect'));
-            if(!solved&&q.note)f.append(node('span',' '+german(q.note)));
-            box.append(f);
+          box.append(opts);mark(box,q,i);
+          if(checked&&q.note){
+            const detail=node('details',null,'answer-note');
+            detail.append(node('summary','Erklärung'),node('p',german(q.note)));box.append(detail);
           }
-        }else box.append(node('p',q.solution? 'Antwort: '+german(q.solution):'Für diese Aufgabe ist keine eindeutige Lösung hinterlegt.','hint'));
+        }else box.append(node('p',q.solution?'Antwort: '+german(q.solution):'Keine eindeutige Lösung hinterlegt.','hint'));
         cards.append(box);
       });
+      updateStatus();
     }
-    mode.onclick=()=>{solved=!solved;checked=false;if(solved)fill();else answers={};draw()};
-    check.onclick=()=>{checked=true;draw();status.scrollIntoView({block:'nearest',behavior:'smooth'})};
-    reset.onclick=()=>{answers={};checked=false;draw()};
-    toolbar.append(mode);panel.append(toolbar,status,cards);
-    const actions=node('div',null,'quiz-actions');actions.append(check,reset);panel.append(actions);
+    mode.onclick=()=>{solved=!solved;checked=false;if(solved)fill();else answers={};draw();questions.scrollTop=0};
+    check.onclick=()=>{checked=true;draw()};
+    reset.onclick=()=>{answers={};checked=false;draw();questions.scrollTop=0};
     draw();return true;
   };
 })();
