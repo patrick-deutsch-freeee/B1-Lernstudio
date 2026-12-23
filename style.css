@@ -70,7 +70,7 @@ details.group{border:1px solid var(--line);border-radius:12px;margin:10px 0;over
 .quiz-status{font-size:.88rem;margin:6px 0}.quiz-actions{gap:6px}.quiz-actions button,.quiz-toolbar button{min-height:38px;padding:6px 10px;font-size:.9rem}
 .quiz-toolbar{margin-bottom:8px}
 .reading-jumps{display:none}
-@media(max-width:800px){
+@media(max-width:700px){
  .exercise-layout{grid-template-columns:minmax(0,1fr);gap:8px}
  .exercise-pane{scrollbar-gutter:auto;overscroll-behavior:auto;max-height:clamp(170px,34dvh,340px);padding:0 9px 9px}
  .questions-pane{max-height:clamp(210px,43dvh,500px)}
@@ -80,3 +80,9 @@ details.group{border:1px solid var(--line);border-radius:12px;margin:10px 0;over
  .passage-text{line-height:1.55;padding:7px 0}
  .choice{min-height:40px}
 }
+
+.lesson-navigation{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 14px}
+.lesson-navigation button{min-height:38px;text-align:center;padding:6px 12px}
+.lesson-navigation button:disabled{opacity:.45;cursor:default}
+.lesson-position{font-size:.85rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:420px){.lesson-navigation button{padding:6px 8px;font-size:.9rem}}
