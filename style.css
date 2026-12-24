@@ -86,3 +86,7 @@ details.group{border:1px solid var(--line);border-radius:12px;margin:10px 0;over
 .lesson-navigation button:disabled{opacity:.45;cursor:default}
 .lesson-position{font-size:.85rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:420px){.lesson-navigation button{padding:6px 8px;font-size:.9rem}}
+@media(min-width:701px){
+ .exercise-pane{max-height:none;overflow:visible;overscroll-behavior:auto;scrollbar-gutter:auto}
+ .exercise-pane>h4{position:static}
+}

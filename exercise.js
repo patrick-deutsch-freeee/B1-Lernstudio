@@ -61,12 +61,12 @@
     const usable=q=>q.options&&Object.hasOwn(q.options,canon(q.correct));
     const fill=()=>{answers={};qs.forEach((q,i)=>{if(usable(q))answers[i]=canon(q.correct)})};
     if(solved)fill();
-    const mode=node('button','Selbst üben','secondary'),status=node('p','','quiz-status');
+    const mode=node('button','Antworten anzeigen','secondary'),modeBottom=node('button','Antworten anzeigen','secondary'),status=node('p','','quiz-status');
     status.setAttribute('role','status');
     const cards=node('div',null,'quiz-cards');
     const check=node('button','Antworten prüfen','primary'),reset=node('button','Wiederholen','secondary');
     questions.append(node('h4','Fragen'),cards);
-    const actions=node('div',null,'quiz-actions');actions.append(check,reset);
+    const actions=node('div',null,'quiz-actions');actions.append(check,reset,modeBottom);
     questions.append(status,actions);
     if(hasPassage){
       const jumps=node('div',null,'reading-jumps');
@@ -77,7 +77,7 @@
       panel.append(jumps);layout.append(passage);
     }else layout.classList.add('single-pane');
     layout.append(questions);panel.append(layout);
-    if(!reading){const bar=node('div',null,'quiz-toolbar');bar.append(mode);panel.prepend(bar)}
+    const bar=node('div',null,'quiz-toolbar');bar.append(mode);panel.prepend(bar);
     function mark(box,q,i){
       const chosen=answers[i],correct=canon(q.correct);
       for(const lab of box.querySelectorAll('.choice')){
@@ -97,7 +97,7 @@
       check.hidden=solved||checked||!total;reset.hidden=solved||!total;
     }
     function draw(){
-      cards.replaceChildren();mode.textContent=solved?'Selbst üben':'Lösungen anzeigen';
+      cards.replaceChildren();mode.textContent=modeBottom.textContent=solved?'Selbst üben':'Antworten anzeigen';
       qs.forEach((q,i)=>{
         const box=node('fieldset',null,'question-card');
         box.append(node('legend',String(i+1)),node('p',q.q,'question-text'));
@@ -111,7 +111,7 @@
             lab.append(input,node('span',(Object.keys(q.options).length>2?key+' · ':'')+german(value)));opts.append(lab);
           }
           box.append(opts);mark(box,q,i);
-          if(checked&&q.note){
+          if((checked||solved)&&q.note){
             const detail=node('details',null,'answer-note');
             detail.append(node('summary','Erklärung'),node('p',german(q.note)));box.append(detail);
           }
@@ -120,7 +120,8 @@
       });
       updateStatus();
     }
-    mode.onclick=()=>{solved=!solved;checked=false;if(solved)fill();else answers={};draw();questions.scrollTop=0};
+    const toggleMode=()=>{solved=!solved;checked=false;if(solved)fill();else answers={};draw();questions.scrollTop=0};
+    mode.onclick=modeBottom.onclick=toggleMode;
     check.onclick=()=>{checked=true;draw()};
     reset.onclick=()=>{answers={};checked=false;draw();questions.scrollTop=0};
     draw();return true;
