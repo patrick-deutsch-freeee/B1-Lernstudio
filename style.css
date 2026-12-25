@@ -119,3 +119,15 @@ details.group{border:1px solid var(--line);border-radius:12px;margin:10px 0;over
  #nav{grid-template-columns:repeat(4,minmax(0,1fr))}
  #nav button{font-size:.76rem;padding:5px 2px}
 }
+.exam-header{margin-bottom:16px}.exam-header .hint{margin:0 0 10px}
+.exam-parts{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.exam-parts button{display:block;text-align:center;min-height:40px;padding:6px 14px}
+.exam-parts button[aria-current=page]{background:var(--navy);color:white;border-color:var(--navy)}
+.exam-block{margin:0 0 18px}.exam-block>h3{margin:8px 0 10px}
+.exam-block>.panel{padding:clamp(10px,1.5vw,20px);box-shadow:none}
+.exam-status{font-weight:700;color:var(--ink);padding:10px 0}.exam-clock{font-variant-numeric:tabular-nums;font-weight:700}
+@media(max-width:700px){
+ .exam-parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .exam-parts button{padding:5px 2px;font-size:.8rem;min-height:38px}
+ .exam-block>.panel{padding:8px}.exam-header .quiz-actions button{flex:1 1 120px}
+}

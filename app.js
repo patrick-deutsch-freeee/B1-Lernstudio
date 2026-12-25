@@ -15,7 +15,7 @@ function makeGroups(key){
  if(key==='schreiben')return [...Object.entries(data.writing.parts).map(([p,a])=>['Teil '+p,a]),['Redemittel',data.writing.referencePatterns]];
  if(key==='sprechen')return [['Situationen',data.speaking.topics.t1],['Themen',data.speaking.topics.cat2.flatMap(c=>c.topics.map(t=>({title:t,category:c.cat,model:data.speaking.presentations[t]})))],['Gesprächsleitfäden',[...data.speaking.topics.guide1,...data.speaking.topics.guide2,...data.speaking.topics.guide3]],['Musterlösungen',Object.entries(data.speaking_answers.dialogs).map(([k,v])=>({title:v.title||k,...v}))]];
  if(key==='wortschatz')return [['Themen',data.flashcards.topics],['Lesen',data.flashcards.readingReferenceVocabulary]];
- if(key==='pruefung')return [['Lesen',data.readingMockExams.exams.map(x=>({title:'Leseprüfung '+x.number,...x}))]];
+ if(key==='pruefung')return [['Leseprüfungen',data.readingMockExams.exams.map(x=>({title:'Leseprüfung '+x.number,...x}))]];
  return [];
 }
 function renderValue(value,parent,depth=0){
@@ -60,12 +60,16 @@ function showLesson(part,index){
   prev.onclick=()=>go(section,part,index-1);next.onclick=()=>go(section,part,index+1);
   bar.append(prev,el('span',(index+1)+' / '+items.length,'lesson-position'),next);return bar;
  }
- $('main').append(back,el('p',sections.find(x=>x[0]===section)[1]+' · '+group,'sub'),el('h1',name),partSwitch(part),lessonNav());
+ $('main').append(back,el('p',sections.find(x=>x[0]===section)[1]+' · '+group,'sub'),el('h1',name));
+ if(section!=='pruefung')$('main').append(partSwitch(part));
+ $('main').append(lessonNav());
  const p=el('section',null,'panel');
- if(!window.renderExercise(section,item,p))renderValue(item,p);
+ if(section==='pruefung')window.renderReadingExam(item,p,data.readingMockExams);
+ else if(!window.renderExercise(section,item,p))renderValue(item,p);
  $('main').append(p,lessonNav());
 }
 function showParts(){
+ if(section==='pruefung'){showList(0);return}
  $('main').replaceChildren(el('h1',sections.find(x=>x[0]===section)[1]),el('p','Wähle einen Teil.','sub'));
  const grid=el('div',null,'part-grid');
  groups.forEach(([name,items],i)=>{
@@ -78,12 +82,13 @@ function showParts(){
 function showList(part){
  const [group,items]=groups[part];
  const back=el('button','← Alle Teile','back');back.onclick=()=>go(section);
- $('main').replaceChildren(back,el('p',sections.find(x=>x[0]===section)[1],'sub'),el('h1',group),partSwitch(part));
+ if(section==='pruefung')$('main').replaceChildren(el('h1',group),el('p',items.length+' Prüfungen · Lesen','sub'));
+ else $('main').replaceChildren(back,el('p',sections.find(x=>x[0]===section)[1],'sub'),el('h1',group),partSwitch(part));
  const panel=el('section',null,'panel'),search=el('input',null,'search');search.type='search';search.placeholder='Thema suchen';search.setAttribute('aria-label','Thema suchen');
  const result=el('div',null,'lesson-grid'),tools=el('div',null,'list-tools');
  let revealAll=false;
  const reveal=el('button','Alle Antworten anzeigen','secondary');
- if(['lesen','hoeren'].includes(section)){
+ if(['lesen','hoeren','pruefung'].includes(section)){
   reveal.onclick=()=>{revealAll=!revealAll;reveal.textContent=revealAll?'Antworten ausblenden':'Alle Antworten anzeigen';update()};tools.append(reveal);
  }
  tools.append(search);panel.append(tools,result);$('main').append(panel);
@@ -93,7 +98,7 @@ function showList(part){
    const title=titleOf(item,'Aufgabe '+(i+1));if(!String(title).toLowerCase().includes(search.value.toLowerCase()))return;
    count++;const card=el('article',null,'lesson-tile'),b=el('button',null,'lesson-card');b.append(el('span',title),el('span','›','lesson-arrow'));
    b.onclick=()=>go(section,part,i);card.append(b);
-   if(['lesen','hoeren'].includes(section)){
+   if(['lesen','hoeren','pruefung'].includes(section)){
     const answers=window.exerciseAnswers(section,item);
     if(answers.length){
      const details=el('details',null,'answer-list');details.append(el('summary','Antworten'));
