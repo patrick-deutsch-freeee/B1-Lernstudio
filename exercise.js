@@ -27,6 +27,13 @@
     }).filter(q=>q.q);
     return {qs};
   }
+  window.exerciseAnswers=(section,item)=>{
+    let qs=[];
+    if(section==='lesen'&&Array.isArray(item?.questions)){
+      qs=item.questions.map(q=>({q:q.q,correct:q.correct,options:item.type==='RF'?rf:item.type==='JN'?jn:item.type==='MATCH'?{'0':'Keine passende Anzeige',...Object.fromEntries(Object.keys(item.ads||{}).map(k=>[k,k]))}:q.options}));
+    }else if(section==='hoeren')qs=listening(item)?.qs||[];
+    return qs.map(q=>({question:q.q,answer:q.options?.[canon(q.correct)]??q.solution??null}));
+  };
   window.renderExercise=(section,item,panel)=>{
     if(!['lesen','hoeren'].includes(section)||!item)return false;
     const reading=section==='lesen';
@@ -61,7 +68,7 @@
     const usable=q=>q.options&&Object.hasOwn(q.options,canon(q.correct));
     const fill=()=>{answers={};qs.forEach((q,i)=>{if(usable(q))answers[i]=canon(q.correct)})};
     if(solved)fill();
-    const mode=node('button','Antworten anzeigen','secondary'),modeBottom=node('button','Antworten anzeigen','secondary'),status=node('p','','quiz-status');
+    const mode=node('button','Alle Antworten anzeigen','secondary'),modeBottom=node('button','Alle Antworten anzeigen','secondary'),status=node('p','','quiz-status');
     status.setAttribute('role','status');
     const cards=node('div',null,'quiz-cards');
     const check=node('button','Antworten prüfen','primary'),reset=node('button','Wiederholen','secondary');
@@ -97,7 +104,7 @@
       check.hidden=solved||checked||!total;reset.hidden=solved||!total;
     }
     function draw(){
-      cards.replaceChildren();mode.textContent=modeBottom.textContent=solved?'Selbst üben':'Antworten anzeigen';
+      cards.replaceChildren();mode.textContent=modeBottom.textContent=solved?'Selbst üben':'Alle Antworten anzeigen';
       qs.forEach((q,i)=>{
         const box=node('fieldset',null,'question-card');
         box.append(node('legend',String(i+1)),node('p',q.q,'question-text'));

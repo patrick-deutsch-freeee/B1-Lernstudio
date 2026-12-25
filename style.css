@@ -90,3 +90,28 @@ details.group{border:1px solid var(--line);border-radius:12px;margin:10px 0;over
  .exercise-pane{max-height:none;overflow:visible;overscroll-behavior:auto;scrollbar-gutter:auto}
  .exercise-pane>h4{position:static}
 }
+.part-grid,.lesson-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start}
+.part-card,.lesson-tile{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);overflow-wrap:anywhere}
+.part-card{display:grid;gap:6px;text-align:left;padding:18px;min-height:125px}
+.part-title{font-size:1.35rem;font-weight:750}.part-count,.part-open,.lesson-position{color:var(--muted)}
+.part-open{color:var(--ink);font-weight:650;font-size:.9rem}
+.part-card:hover,.lesson-tile:focus-within{border-color:var(--accent)}
+.part-switch{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.part-switch button{display:block;padding:6px 12px;min-height:38px;text-align:center}
+.part-switch button[aria-current=page]{background:var(--navy);color:white;border-color:var(--navy)}
+.list-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.list-tools .search{flex:1 1 180px;width:auto;margin:0}.list-tools button{min-height:42px}
+.lesson-card{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);padding:14px;text-align:left;font-weight:650;min-height:52px}
+.lesson-card:hover{background:var(--soft)}.lesson-arrow{color:var(--muted);flex:none}
+.answer-list{border-top:1px solid var(--line)}.answer-list summary{font-size:.85rem;padding:6px 12px;background:transparent;color:var(--muted)}
+.answer-list ol{padding:0 14px 10px 32px;margin:0}.answer-list li{padding:5px 0;font-size:.9rem}.answer-list strong{display:block;color:var(--right-ink)}
+@media(max-width:700px){
+ aside{position:static}#nav,#extra{grid-template-columns:repeat(2,minmax(0,1fr))}
+ nav button{flex-direction:row;justify-content:center;min-height:40px;font-size:.85rem;gap:4px}
+ nav .symbol{display:none}.part-switch button{flex:1 1 65px;padding:5px 8px}
+ .part-grid,.lesson-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ .part-card{min-height:86px;padding:12px 14px;grid-template-columns:1fr auto;align-items:center;gap:3px 8px}
+ .part-title{font-size:1.1rem}.part-open{grid-column:1/-1}.list-tools .search{width:100%;flex-basis:100%}
+ .list-tools button{width:100%}.lesson-card{padding:11px 12px}
+ .lesson-navigation button{flex:0 1 auto;min-height:40px}.lesson-navigation{flex-wrap:nowrap}
+}
