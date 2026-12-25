@@ -45,7 +45,7 @@ function go(key,part=null,lesson=null){
 function partSwitch(part){
  const bar=el('nav',null,'part-switch');bar.setAttribute('aria-label','Teile');
  groups.forEach(([name],i)=>{
-  const b=el('button',name,'secondary');b.setAttribute('aria-current',i===part?'page':'false');
+  const b=el('button',name,'secondary');if(i===part)b.setAttribute('aria-current','page');
   b.onclick=()=>go(section,i);bar.append(b);
  });return bar;
 }
